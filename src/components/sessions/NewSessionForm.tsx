@@ -4,8 +4,19 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { createSession } from '@/app/actions/sessions'
 import { validateSessionInputs } from '@/lib/validation'
+import type { Sport } from '@/types'
 
-export default function NewSessionForm() {
+interface NewSessionFormProps {
+  /** Pre-fills the location field (e.g. when scheduling from a court on the map). */
+  initialLocation?: string
+  /** Pre-selects the sport (e.g. from the court's supported sport). */
+  initialSport?: Sport
+}
+
+export default function NewSessionForm({
+  initialLocation = '',
+  initialSport = 'tennis',
+}: NewSessionFormProps) {
   const router = useRouter()
   const [formError, setFormError] = useState<string | null>(null)
   const [serverError, setServerError] = useState<string | null>(null)
@@ -78,7 +89,7 @@ export default function NewSessionForm() {
         <select
           id="sport"
           name="sport"
-          defaultValue="tennis"
+          defaultValue={initialSport}
           disabled={isPending}
           className={inputClasses}
         >
@@ -113,6 +124,7 @@ export default function NewSessionForm() {
           name="locationName"
           type="text"
           required
+          defaultValue={initialLocation}
           placeholder="e.g. Riverside Tennis Courts"
           disabled={isPending}
           className={inputClasses}
